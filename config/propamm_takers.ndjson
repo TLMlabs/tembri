@@ -11,3 +11,21 @@
 {"address": "0x0000000071727de22e5e9d8baf0edac6f37da032", "class": "account_abstraction", "name": "ERC-4337 EntryPoint v0.7", "evidence": "Sourcify exact match: EntryPoint"}
 {"address": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108", "class": "account_abstraction", "name": "ERC-4337 EntryPoint v0.8", "evidence": "Sourcify exact match: EntryPoint"}
 {"address": "0xca11bde05977b3631167028862be2a173976ca11", "class": "batch_utility", "name": "Multicall3", "evidence": "Sourcify exact match: Multicall3"}
+{"address": "0xef1c6e67703c7bd7107eed8303fbe6ec2554bf6b", "class": "amm_router", "name": "Uniswap UniversalRouter V1", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV1"}
+{"address": "0x3fc91a3afd70395cd496c647d5a6cc9d4b2b7fad", "class": "amm_router", "name": "Uniswap UniversalRouter V1.2", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV1_2_V2Support"}
+{"address": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af", "class": "amm_router", "name": "Uniswap UniversalRouter V2", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV2; Sourcify match: UniversalRouter"}
+{"address": "0x4c82d1fbfe28c977cbb58d8c7ff8fcf9f70a2cca", "class": "amm_router", "name": "Uniswap UniversalRouter V2.1.1", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV2_1_1; Sourcify match: UniversalRouter"}
+{"address": "0x23617e59a5925b2a4bf75d73ff6711cd0b29de85", "class": "amm_router", "name": "Uniswap UniversalRouter V2.1.2", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV2_1_2; Sourcify match: UniversalRouter"}
+{"address": "0x0000000000f3c8b616435bd4cf6fd1486afd02c8", "class": "amm_router", "name": "Uniswap UniversalRouter V2.3.1", "evidence": "Uniswap/universal-router deploy-addresses/mainnet.json: UniversalRouterV2_3_1"}
+{"address": "0xe592427a0aece92de3edee1f18e0157c05861564", "class": "amm_router", "name": "Uniswap V3 SwapRouter", "evidence": "Uniswap V3 mainnet deployments; Sourcify match: SwapRouter"}
+{"address": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "class": "amm_router", "name": "Uniswap SwapRouter02", "evidence": "Uniswap V3 mainnet deployments; Sourcify match: SwapRouter02"}
+{"address": "0x666fedd4cdd4e890a5ad20e7b60975409435a64a", "class": "aggregator", "name": "0x MainnetSettler", "evidence": "Sourcify match: MainnetSettler"}
+{"address": "0x0000000000001ff3684f28c67538d4d072c22734", "class": "aggregator", "name": "0x AllowanceHolder", "evidence": "Sourcify match: AllowanceHolder"}
+{"address": "0x111111125421ca6dc452d289314280a0f8842a65", "class": "aggregator", "name": "1inch AggregationRouterV6", "evidence": "Sourcify exact match: AggregationRouterV6"}
+{"address": "0x6a000f20005980200259b80c5102003040001068", "class": "aggregator", "name": "Velora (ParaSwap) AugustusV6", "evidence": "Sourcify match: AugustusV6"}
+{"address": "0x881d40237659c251811cec9c364ef91dc08d300c", "class": "aggregator", "name": "MetaMask Swaps MetaSwap", "evidence": "Sourcify match: MetaSwap"}
+{"address": "0x6747bcaf9bd5a5f0758cbe08903490e45ddfacb5", "class": "aggregator", "name": "OKX DEX UniversalUniswapV3Adaptor", "evidence": "Sourcify exact match: UniversalUniswapV3Adaptor (adaptor of DexRouter)"}
+{"address": "0x07964f135f276412b3182a3b2407b8dd45000000", "class": "aggregator", "name": "TransitSwapRouterV5", "evidence": "Sourcify exact match: TransitSwapRouterV5"}
+{"address": "0x1644d2477f809cc2c71bccfd6dc9497e3f83210d", "class": "aggregator", "name": "TychoRouterV3", "evidence": "Sourcify exact match: TychoRouterV3"}
+{"address": "0x03f34be1bf910116595db1b11e9d1b2ca5d59659", "class": "aggregator", "name": "Tokenlon", "evidence": "Sourcify exact match: Tokenlon"}
+{"address": "0x337685fdab40d39bd02028545a4ffa7d287cc3e2", "class": "aggregator", "name": "Mayan MayanForwarder2", "evidence": "Sourcify exact match: MayanForwarder2; user-signed cross-chain swaps"}

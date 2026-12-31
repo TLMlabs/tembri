@@ -32,7 +32,7 @@ pub use place::{
 pub use payment::{effective_priority_fee_per_gas, propamm_builder_payments, NativeTransfer, PaymentBlock, PaymentTx, OTHER_SWAP_TOPICS};
 pub use route::{classify_propamm_routes, find_propamm_sandwiches};
 pub use uniswap::{uniswap_v3_fill, UniswapV3Pool};
-pub use taker::{classify_propamm_takers, summarize_taker_markouts, TAKER_CLASS_RANK};
+pub use taker::{classify_propamm_takers, summarize_taker_markouts, TakerLabels, TAKER_CLASS_RANK};
 pub use reference_price::{
     decode_reference_swap, reference_block_closes, reference_mid_before, REFERENCE_POOL,
     UNISWAP_V3_SWAP_TOPIC,

@@ -11,38 +11,73 @@ use tlm_model::{
 /// Reviewed classes, strongest first. When both the transaction target and
 /// the pool's caller carry a label, the stronger class wins: a CoW
 /// settlement routed through an aggregator is an intent settlement, and a
-/// batch wrapper never hides the aggregator it calls.
-pub const TAKER_CLASS_RANK: [&str; 4] =
-    ["intent_settlement", "aggregator", "account_abstraction", "batch_utility"];
+/// batch wrapper never hides the aggregator it calls. An AMM's own router
+/// (`amm_router`) ranks below an aggregator, so an aggregator that routes
+/// through it keeps its class.
+pub const TAKER_CLASS_RANK: [&str; 5] =
+    ["intent_settlement", "aggregator", "amm_router", "account_abstraction", "batch_utility"];
 
-/// Classify every decoded fill:
-///
-/// 1. The pool's caller is the signer: `delegated_account` if the signer
-///    called itself (code ran at the account's address, as under EIP-7702),
-///    otherwise `plain_account`.
-/// 2. Otherwise the strongest reviewed label on the transaction target or the
-///    pool's caller.
-/// 3. Otherwise `unlabelled_direct_contract` if the pool's caller is the
-///    transaction target, else `unlabelled_nested_contract`.
-///
-/// A fill without decoded terms or without a transaction envelope is an
-/// error, as is a label with an unknown class.
+/// The reviewed address table, checked once and looked up by address.
+pub struct TakerLabels<'a> {
+    by_address: HashMap<String, &'a PropammTakerLabel>,
+}
+
+impl<'a> TakerLabels<'a> {
+    /// A label with an unknown class, or an address listed twice, is an error.
+    pub fn new(labels: &'a [PropammTakerLabel]) -> Result<Self, String> {
+        let mut by_address = HashMap::new();
+        for label in labels {
+            if !TAKER_CLASS_RANK.contains(&label.class.as_str()) {
+                return Err(format!("taker label {} has unknown class {}", label.address, label.class));
+            }
+            if by_address.insert(label.address.to_ascii_lowercase(), label).is_some() {
+                return Err(format!("taker label {} appears twice", label.address));
+            }
+        }
+        Ok(Self { by_address })
+    }
+
+    /// Class and label name of a fill whose pool was called by `sender`, in a
+    /// transaction signed by `from` and sent to `to`:
+    ///
+    /// 1. The pool's caller is the signer: `delegated_account` if the signer
+    ///    called itself (code ran at the account's address, as under
+    ///    EIP-7702), otherwise `plain_account`.
+    /// 2. Otherwise the strongest reviewed label on the transaction target or
+    ///    the pool's caller.
+    /// 3. Otherwise `unlabelled_direct_contract` if the pool's caller is the
+    ///    transaction target, else `unlabelled_nested_contract`.
+    pub fn classify(&self, sender: &str, from: &str, to: Option<&str>) -> (String, Option<String>) {
+        let (sender, from) = (sender.to_ascii_lowercase(), from.to_ascii_lowercase());
+        let to = to.map(str::to_ascii_lowercase);
+        if sender == from {
+            let class = if to.as_deref() == Some(from.as_str()) { "delegated_account" } else { "plain_account" };
+            return (class.to_string(), None);
+        }
+        let rank = |label: &PropammTakerLabel| TAKER_CLASS_RANK.iter().position(|class| *class == label.class);
+        let label = [to.as_deref(), Some(sender.as_str())]
+            .into_iter()
+            .flatten()
+            .filter_map(|address| self.by_address.get(address).copied())
+            .min_by_key(|label| rank(label));
+        match label {
+            Some(label) => (label.class.clone(), Some(label.name.clone())),
+            None if to.as_deref() == Some(sender.as_str()) => ("unlabelled_direct_contract".into(), None),
+            None => ("unlabelled_nested_contract".into(), None),
+        }
+    }
+}
+
+/// Classify every decoded fill with `TakerLabels::classify`. A fill without
+/// decoded terms or without a transaction envelope is an error, as is a label
+/// with an unknown class.
 pub fn classify_propamm_takers(
     events: &[PropammEvent],
     txs: &[PropammTxEnvelope],
     labels: &[PropammTakerLabel],
 ) -> Result<Vec<PropammTakerFill>, String> {
-    let mut by_address: HashMap<String, &PropammTakerLabel> = HashMap::new();
-    for label in labels {
-        if !TAKER_CLASS_RANK.contains(&label.class.as_str()) {
-            return Err(format!("taker label {} has unknown class {}", label.address, label.class));
-        }
-        if by_address.insert(label.address.to_ascii_lowercase(), label).is_some() {
-            return Err(format!("taker label {} appears twice", label.address));
-        }
-    }
+    let labels = TakerLabels::new(labels)?;
     let by_hash: HashMap<&str, &PropammTxEnvelope> = txs.iter().map(|tx| (tx.tx_hash.as_str(), tx)).collect();
-    let rank = |label: &PropammTakerLabel| TAKER_CLASS_RANK.iter().position(|class| *class == label.class);
     let mut rows = Vec::new();
     for event in events.iter().filter(|event| event.kind == PropammEventKind::Fill) {
         let terms = event
@@ -52,32 +87,15 @@ pub fn classify_propamm_takers(
         let tx = by_hash
             .get(event.tx_hash.as_str())
             .ok_or_else(|| format!("fill {} has no transaction envelope", event.tx_hash))?;
-        let sender = terms.sender.to_ascii_lowercase();
-        let from = tx.from.to_ascii_lowercase();
-        let to = tx.to.as_ref().map(|to| to.to_ascii_lowercase());
-        let (class, label_name) = if sender == from {
-            let class = if to.as_deref() == Some(from.as_str()) { "delegated_account" } else { "plain_account" };
-            (class.to_string(), None)
-        } else {
-            let label = [to.as_deref(), Some(sender.as_str())]
-                .into_iter()
-                .flatten()
-                .filter_map(|address| by_address.get(address).copied())
-                .min_by_key(|label| rank(label));
-            match label {
-                Some(label) => (label.class.clone(), Some(label.name.clone())),
-                None if to.as_deref() == Some(sender.as_str()) => ("unlabelled_direct_contract".into(), None),
-                None => ("unlabelled_nested_contract".into(), None),
-            }
-        };
+        let (class, label_name) = labels.classify(&terms.sender, &tx.from, tx.to.as_deref());
         rows.push(PropammTakerFill {
             block_number: event.block_number,
             venue: event.venue.clone(),
             fill_tx_hash: event.tx_hash.clone(),
             log_index: terms.log_index,
-            sender,
-            tx_from: from,
-            tx_to: to,
+            sender: terms.sender.to_ascii_lowercase(),
+            tx_from: tx.from.to_ascii_lowercase(),
+            tx_to: tx.to.as_ref().map(|to| to.to_ascii_lowercase()),
             class,
             label_name,
         });
@@ -233,6 +251,13 @@ mod tests {
             ]
         );
         assert!(classify_propamm_takers(&events, &txs[1..], &labels).is_err());
+        // An aggregator calling an AMM's router keeps the aggregator class;
+        // the router alone is `amm_router`.
+        let amm_labels = [label(ROUTER, "aggregator"), label(BOT, "amm_router")];
+        let amm = TakerLabels::new(&amm_labels).unwrap();
+        assert_eq!(amm.classify(BOT, SIGNER, Some(ROUTER)).0, "aggregator");
+        assert_eq!(amm.classify(BOT, SIGNER, Some(BOT)).0, "amm_router");
+        assert_eq!(amm.classify(BOT, SIGNER, Some(MULTICALL)).0, "amm_router");
         assert!(classify_propamm_takers(&events, &txs, &[label(BOT, "searcher")]).is_err());
         assert!(classify_propamm_takers(&events, &txs, &[label(BOT, "aggregator"), label(BOT, "aggregator")]).is_err());
     }
