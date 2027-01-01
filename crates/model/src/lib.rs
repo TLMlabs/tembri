@@ -719,3 +719,60 @@ pub struct RelayStatus {
     pub relay: String,
     pub error: Option<String>,
 }
+
+/// How a value movement in a transaction was recorded.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum TxFlowKind {
+    /// An ERC-20 `Transfer` log (two indexed addresses).
+    Transfer,
+    /// WETH `Deposit(dst, wad)`: WETH minted to `to`; `from` is the WETH contract.
+    WethDeposit,
+    /// WETH `Withdrawal(src, wad)`: WETH burned from `from`; `to` is the WETH contract.
+    WethWithdrawal,
+    /// Native ETH moved by a call frame that did not revert (top-level value
+    /// included); `asset` is `eth`.
+    Native,
+}
+
+/// One value movement inside a transaction. `asset` is the token contract,
+/// or `eth` for native ETH. `amount` is in the token's base units.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TxFlow {
+    pub kind: TxFlowKind,
+    pub asset: String,
+    pub from: String,
+    pub to: String,
+    pub amount: u128,
+}
+
+/// An AMM swap log (one of the non-PropAMM swap topics) in a PropAMM fill
+/// transaction.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TxSwapLog {
+    pub log_index: u32,
+    /// The contract that emitted the log: the pool, or for Uniswap V4 and
+    /// Balancer V2 the singleton (pool manager, vault).
+    pub emitter: String,
+    /// `uniswap_v2_style`, `uniswap_v3_style`, `uniswap_v4`, `curve` or `balancer_v2`.
+    pub protocol: String,
+    /// Uniswap V4 pool id or Balancer V2 pool id; `None` for pools that are
+    /// their own contract.
+    pub pool_id: Option<String>,
+    /// Uniswap V4 swap fee from the log, in hundredths of a basis point.
+    pub fee_pips: Option<u32>,
+}
+
+/// The token and ETH flows and AMM swap logs of one PropAMM fill transaction.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PropammFillTxFlows {
+    pub block_number: BlockNumber,
+    pub tx_hash: String,
+    pub tx_position: u32,
+    pub base_fee_per_gas: u64,
+    pub flows: Vec<TxFlow>,
+    pub swaps: Vec<TxSwapLog>,
+    /// `Transfer` logs left out because their amount does not fit in u128
+    /// or their data is malformed.
+    pub unparsed_transfers: u32,
+}

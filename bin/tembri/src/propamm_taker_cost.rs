@@ -194,7 +194,7 @@ pub(crate) fn cells(fills: &[CostFill], cuts: &[f64], keep: impl Fn(&CostFill) -
 
 /// Quiet at Unix second `time`: the price 1 s after moved less than
 /// `QUIET_MOVE_BP` from the price 5 s before.
-fn quiet(eth: &tlm_classify::CexSeries, time: u64) -> Option<bool> {
+pub(crate) fn quiet(eth: &tlm_classify::CexSeries, time: u64) -> Option<bool> {
     let price = |at: u64| eth.price_at(at).filter(|(_, age)| *age <= QUIET_MAX_AGE_S).map(|(price, _)| price);
     let (before, after) = (price(time.checked_sub(5)?)?, price(time + 1)?);
     Some(((after - before) / before).abs() * 1e4 < QUIET_MOVE_BP)

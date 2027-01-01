@@ -6,6 +6,8 @@ mod propamm_pool_calls;
 mod propamm_report;
 mod propamm_taker_cost;
 mod propamm_uniswap;
+mod propamm_flows;
+mod propamm_arbitrage;
 
 use parquet::{
     basic::Type as ParquetPhysicalType,
@@ -44,11 +46,13 @@ fn main() -> ExitCode {
         Some("propamm-pool-calls") => propamm_pool_calls::propamm_pool_calls_cmd(a.collect()),
         Some("propamm-uniswap-txs") => propamm_uniswap::propamm_uniswap_txs_cmd(a.collect()),
         Some("propamm-taker-cost") => propamm_taker_cost::propamm_taker_cost_cmd(a.collect()),
+        Some("propamm-fill-flows") => propamm_flows::propamm_fill_flows_cmd(a.collect()),
+        Some("propamm-arbitrage") => propamm_arbitrage::propamm_arbitrage_cmd(a.collect()),
         Some("mempool-lifecycle") => mempool_lifecycle(a.collect()),
         Some("run-period") => run_period(a.collect()),
         Some("report") => report(a.collect()),
         _ => {
-            println!("Usage: tembri <fetch|fetch-xatu|fetch-cryo|classify|metrics|propamm-bytecode-group|propamm-project|propamm-decode|propamm-pair|propamm-markouts|propamm-cex-markouts|propamm-takers|propamm-routes|propamm-fetch|propamm-report|propamm-period|propamm-pool-calls|propamm-uniswap-txs|propamm-taker-cost|mempool-lifecycle|run-period|report> ...");
+            println!("Usage: tembri <fetch|fetch-xatu|fetch-cryo|classify|metrics|propamm-bytecode-group|propamm-project|propamm-decode|propamm-pair|propamm-markouts|propamm-cex-markouts|propamm-takers|propamm-routes|propamm-fetch|propamm-report|propamm-period|propamm-pool-calls|propamm-uniswap-txs|propamm-taker-cost|propamm-fill-flows|propamm-arbitrage|mempool-lifecycle|run-period|report> ...");
             ExitCode::from(2)
         }
     }

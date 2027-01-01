@@ -3,6 +3,7 @@
 pub mod activity;
 pub mod cex_price;
 pub mod fee_fingerprint;
+pub mod flows;
 pub mod lifecycle;
 pub mod markout;
 pub mod payment;

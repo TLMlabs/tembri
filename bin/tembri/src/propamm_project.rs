@@ -558,7 +558,7 @@ fn read_traces(
 }
 
 /// Xatu writes a frame path as `0_1_2`; the top-level frame has no path.
-fn parse_trace_address(value: Option<&str>) -> Result<Vec<u32>, String> {
+pub(crate) fn parse_trace_address(value: Option<&str>) -> Result<Vec<u32>, String> {
     match value {
         None | Some("") => Ok(Vec::new()),
         Some(path) => path
