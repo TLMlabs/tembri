@@ -528,8 +528,8 @@ pub struct PropammSandwich {
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct PropammTakerLabel {
     pub address: String,
-    /// `intent_settlement`, `aggregator`, `account_abstraction` or
-    /// `batch_utility`.
+    /// `intent_settlement`, `aggregator`, `amm_router`,
+    /// `account_abstraction` or `batch_utility`.
     pub class: String,
     pub name: String,
     pub evidence: String,

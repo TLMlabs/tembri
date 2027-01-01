@@ -454,7 +454,7 @@ fn block_timestamp(row: &parquet::record::Row, col: usize) -> Result<u64, String
     u64::try_from(millis / 1000).map_err(|_| "block_date_time is before 1970".into())
 }
 
-fn read_txs(
+pub(crate) fn read_txs(
     path: &PathBuf,
     registry: &str,
     selected: &impl Fn(u64) -> bool,
