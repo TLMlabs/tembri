@@ -42,7 +42,7 @@ pub(crate) fn read_builder_payments(
     tlm_classify::propamm_builder_payments(&txs, &blocks, &transfers, &other_swaps).map(Some)
 }
 
-fn read_blocks(path: &PathBuf, selected: &impl Fn(u64) -> bool) -> Result<HashMap<u64, PaymentBlock>, String> {
+pub(crate) fn read_blocks(path: &PathBuf, selected: &impl Fn(u64) -> bool) -> Result<HashMap<u64, PaymentBlock>, String> {
     let reader = xatu_reader(path)?;
     let [number, author, base_fee, extra_data] =
         columns(&reader, path, &["block_number", "author", "base_fee_per_gas", "extra_data"])?[..]
@@ -119,7 +119,7 @@ fn read_fee_txs(path: &PathBuf, wanted: &HashSet<String>, selected: &impl Fn(u64
 }
 
 /// Xatu stores native-transfer values as 32 little-endian bytes.
-fn le_wei(bytes: &[u8]) -> Result<u128, String> {
+pub(crate) fn le_wei(bytes: &[u8]) -> Result<u128, String> {
     if bytes.len() > 32 || bytes.iter().skip(16).any(|byte| *byte != 0) {
         return Err("native transfer value exceeds u128".into());
     }

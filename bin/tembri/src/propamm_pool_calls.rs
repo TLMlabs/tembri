@@ -71,7 +71,7 @@ fn run_day(settings: &Settings, date: &str) -> Result<(PathBuf, usize), String> 
 
 /// A row projection of the named columns, so wide columns (call input) are
 /// never decoded. Returns the projection and each name's index in it.
-fn projection(
+pub(crate) fn projection(
     reader: &parquet::file::reader::SerializedFileReader<std::fs::File>,
     path: &std::path::Path,
     names: &[&str],
